@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Estudos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-hover: #334155;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --panel-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 1rem;
+    }
+
+    /* Grid do Painel Central */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .card .icon {
+      font-size: 2rem;
+    }
+
+    .card span {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    /* Painel de Pesquisa Lateral (Drawer) */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 90;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 100%;
+      max-width: 450px;
+      height: 100%;
+      background: var(--panel-bg);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem;
+    }
+
+    .drawer.active {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .drawer-title {
+      font-size: 1.5rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.8rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+    }
+
+    /* Campo de Busca Interno */
+    .search-box {
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Lista de Conteúdos */
+    .topic-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 0.5rem;
+    }
+
+    .topic-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .topic-list::-webkit-scrollbar-thumb {
+      background: var(--card-hover);
+      border-radius: 3px;
+    }
+
+    .topic-item {
+      background: var(--card-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid var(--accent);
+      transition: background 0.2s;
+    }
+
+    .topic-item:hover {
+      background: var(--card-hover);
+    }
+
+    .topic-item h4 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .topic-item p {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 480px) {
+      .drawer {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Central de Conteúdos</h1>
+    <p>Selecione uma matéria para explorar seus conteúdos e tópicos de estudo</p>
+  </header>
+
+  <main class="container">
+    <div class="grid" id="subjectsGrid">
+      <!-- Cards gerados via JS -->
+    </div>
+  </main>
+
+  <!-- Overlay de fundo -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Painel Lateral de Pesquisa -->
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="drawerTitle">Matéria</h2>
+      <button class="close-btn" id="closeBtn">&times;</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" class="search-input" placeholder="Buscar conteúdo dentro da matéria..." />
+    </div>
+
+    <ul class="topic-list" id="topicList">
+      <!-- Tópicos inseridos via JS -->
+    </ul>
+  </aside>
+
+  <script>
+    // Banco de dados dos conteúdos por matéria
+    const subjectsData = {
+      "Matemática": {
+        icon: "📐",
+        topics: [
+          { name: "Álgebra", desc: "Equações de 1º e 2º grau, funções, sistemas e progressões." },
+          { name: "Geometria Plana e Espacial", desc: "Áreas, perímetros, volumes, triângulos e circunferência." },
+          { name: "Trigonometria", desc: "Seno, cosseno, tangente e ciclo trigonométrico." },
+          { name: "Estatística e Probabilidade", desc: "Média, moda, mediana e análise combinatória." }
+        ]
+      },
+      "Física": {
+        icon: "⚡",
+        topics: [
+          { name: "Mecânica", desc: "Cinemática, Leis de Newton, trabalho, energia e gravitação." },
+          { name: "Termodinâmica", desc: "Calorimetria, escalas termométricas e leis da termodinâmica." },
+          { name: "Óptica e Ondulatória", desc: "Reflexão, refração, características e tipos de ondas." },
+          { name: "Eletromagnetismo", desc: "Carga elétrica, circuitos elétricos e campo magnético." }
+        ]
+      },
+      "Química": {
+        icon: "🧪",
+        topics: [
+          { name: "Química Geral", desc: "Tabela periódica, ligações químicas e modelos atômicos." },
+          { name: "Físico-Química", desc: "Soluções, termoquímica, cinéticas e equilíbrio químico." },
+          { name: "Química Orgânica", desc: "Cadeias carbônicas, funções orgânicas e reações." }
+        ]
+      },
+      "Biologia": {
+        icon: "🧬",
+        topics: [
+          { name: "Citologia", desc: "Estrutura celular, organelas e divisão celular (mitose/meiose)." },
+          { name: "Genética", desc: "Leis de Mendel, DNA, RNA e biotecnologia." },
+          { name: "Ecologia", desc: "Cadeias alimentares, relações ecológicas e biomas." },
+          { name: "Fisiologia Humana", desc: "Sistemas digestório, circulatório, nervoso e imune." }
+        ]
+      },
+      "Língua Portuguesa": {
+        icon: "📚",
+        topics: [
+          { name: "Gramática e Sintaxe", desc: "Classes de palavras, concordância, regência e crase." },
+          { name: "Interpretação de Texto", desc: "Coesão, coerência, gêneros textuais e figuras de linguagem." },
+          { name: "Literatura", desc: "Escolas literárias: Quinhentismo, Barroco, Modernismo, etc." }
+        ]
+      },
+      "História": {
+        icon: "🏛️",
+        topics: [
+          { name: "História Geral", desc: "Antiguidade Ocidental, Feudalismo, Guerras Mundiais e Guerra Fria." },
+          { name: "História do Brasil", desc: "Brasil Colônia, Império, República Velha e Ditadura Militar." }
+        ]
+      },
+      "Geografia": {
+        icon: "🌍",
+        topics: [
+          { name: "Geografia Física", desc: "Relevo, clima, vegetação e recursos hídricos." },
+          { name: "Geografia Humana", desc: "Globalização, urbanização, demografia e geopolítica." }
+        ]
+      },
+      "Inglês": {
+        icon: "🗣️",
+        topics: [
+          { name: "Compreensão de Texto", desc: "Estratégias de leitura: skimming e scanning." },
+          { name: "Gramática Aplicada", desc: "Tempos verbais, conectivos, falsos cognatos e vocabulário." }
+        ]
+      },
+      "Filosofia": {
+        icon: "🤔",
+        topics: [
+          { name: "Filosofia Antiga e Medieval", desc: "Pré-socráticos, Sócrates, Platão, Aristóteles e Escolástica." },
+          { name: "Filosofia Moderna e Contemporânea", desc: "Racionalismo, Empirismo, Iluminismo e Existencialismo." }
+        ]
+      },
+      "Sociologia": {
+        icon: "👥",
+        topics: [
+          { name: "Clássicos da Sociologia", desc: "Pensamentos de Durkheim, Marx e Weber." },
+          { name: "Cultura e Sociedade", desc: "Identidade, diversidade, movimentos sociais e cidadania." }
+        ]
+      },
+      "Artes": {
+        icon: "🎨",
+        topics: [
+          { name: "História da Arte", desc: "Arte Clássica, Renascimento e Movimentos de Vanguarda Europeia." },
+          { name: "Arte Brasileira", desc: "Arte Indígena, Barroco Mineiro e Semana de Arte Moderna de 1922." }
+        ]
+      },
+      "Educação Física": {
+        icon: "⚽",
+        topics: [
+          { name: "Anatomia e Saúde", desc: "Atividade física, qualidade de vida e prevenção de lesões." },
+          { name: "Esportes e Cultura Corporal", desc: "Regras esportivas, jogos tradicionais e dança." }
+        ]
+      },
+      "Redação": {
+        icon: "✍️",
+        topics: [
+          { name: "Dissertação-Argumentativa", desc: "Estrutura: Introdução, Desenvolvimento e Conclusão." },
+          { name: "Proposta de Intervenção", desc: "Detalhamento de agentes, ações, meios e efeitos." },
+          { name: "Repertório Sociocultural", desc: "Uso estratégico de conceitos, alusões e citações." }
+        ]
+      }
+    };
+
+    // Elementos do DOM
+    const grid = document.getElementById('subjectsGrid');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const topicList = document.getElementById('topicList');
+    const searchInput = document.getElementById('searchInput');
+
+    let currentSubject = "";
+
+    // Renderiza os cards das matérias no painel principal
+    Object.keys(subjectsData).forEach(subjectKey => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="icon">${subjectsData[subjectKey].icon}</div>
+        <span>${subjectKey}</span>
+      `;
+      card.addEventListener('click', () => openDrawer(subjectKey));
+      grid.appendChild(card);
+    });
+
+    // Abre o painel lateral com a matéria selecionada
+    function openDrawer(subjectKey) {
+      currentSubject = subjectKey;
+      drawerTitle.textContent = `${subjectsData[subjectKey].icon} ${subjectKey}`;
+      searchInput.value = "";
+      renderTopics(subjectsData[subjectKey].topics);
+      
+      drawer.classList.add('active');
+      overlay.classList.add('active');
+    }
+
+    // Fecha o painel lateral
+    function closeDrawer() {
+      drawer.classList.remove('active');
+      overlay.classList.remove('active');
+    }
+
+    // Renderiza a lista de conteúdos/tópicos
+    function renderTopics(topics) {
+     // ...existing code...
+    function renderTopics(topics) {
+      topicList.innerHTML = "";
+      if (!topics || topics.length === 0) {
+        topicList.innerHTML = `<li style="color: var(--text-dim); text-align: center; padding: 1rem;">Nenhum conteúdo encontrado.</li>`;
+        return;
+      }
+
+      topics.forEach(t => {
+        const query = `${currentSubject} ${t.name}`.trim();
+        const href = `https://brasilescola.uol.com.br/busca/?q=${encodeURIComponent(query)}`;
+        const li = document.createElement('li');
+        li.className = 'topic-item';
+        li.innerHTML = `
+          <a href="${href}" target="_blank" rel="noopener noreferrer">
+            <h4>${t.name}</h4>
+            <p>${t.desc}</p>
+            <span>Pesquisar no Brasil Escola</span>
+          </a>
+        `;
+        topicList.appendChild(li);
+      });
+    }
+// ...existing code...
+
+    // Filtro de pesquisa dentro do painel lateral
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      if (!currentSubject) return;
+
+      const filtered = subjectsData[currentSubject].topics.filter(t => 
+        t.name.toLowerCase().includes(term) || t.desc.toLowerCase().includes(term)
+      );
+      renderTopics(filtered);
+    });
+
+    // Eventos para fechar o painel
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+  </script>
+</body>
+</html>

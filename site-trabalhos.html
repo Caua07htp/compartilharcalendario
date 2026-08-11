@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Trabalhos e Para Casas</title>
+  <style>
+    :root {
+      --azul: #2563eb;
+      --azul-escuro: #1d4ed8;
+      --roxo: #7c3aed;
+      --cinza: #f3f4f6;
+      --texto: #1f2937;
+      --texto-claro: #6b7280;
+      --verde: #16a34a;
+      --vermelho: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff, #f9fbff);
+      color: var(--texto);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--azul), var(--roxo));
+      color: white;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.95;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    textarea { min-height: 80px; resize: vertical; }
+
+    button {
+      border: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: transform 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .primary {
+      background: var(--azul);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--cinza);
+      color: var(--texto);
+    }
+
+    .item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfdff;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: white;
+      background: var(--azul);
+    }
+
+    .badge.trabalho { background: var(--verde); }
+    .badge.lembrete { background: var(--roxo); }
+
+    .meta {
+      color: var(--texto-claro);
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .empty {
+      color: var(--texto-claro);
+      text-align: center;
+      padding: 16px 0;
+      font-size: 0.95rem;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .day {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 6px;
+      background: #fff;
+      text-align: center;
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    .day.active {
+      background: #e8f0ff;
+      border-color: var(--azul);
+    }
+
+    .day .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--azul);
+      margin-top: 4px;
+    }
+
+    .weekday {
+      text-align: center;
+      color: var(--texto-claro);
+      font-weight: bold;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .details {
+      margin-top: 14px;
+      background: #f8faff;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 80px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--texto-claro);
+      padding: 20px 0 8px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Painel de trabalhos e para casas</h1>
+      <p>Todos podem adicionar trabalhos, tarefas e lembretes em um só lugar.</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Adicionar novo item</h2>
+        <form id="itemForm">
+          <div>
+            <label for="typeSelect">Tipo</label>
+            <select id="typeSelect">
+              <option value="Trabalho">Trabalho</option>
+              <option value="Lembrete">Lembrete</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="titleInput">Título</label>
+            <input id="titleInput" placeholder="Ex.: Entrega de matemática" required />
+          </div>
+
+          <div>
+            <label for="descriptionInput">Descrição</label>
+            <textarea id="descriptionInput" placeholder="Detalhes, materiais ou observações"></textarea>
+          </div>
+
+          <div>
+            <label for="dateInput">Data</label>
+            <input id="dateInput" type="date" required />
+          </div>
+
+          <button class="primary" type="submit">Adicionar</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="item-top">
+          <h2>Próximos itens</h2>
+          <button class="secondary" id="clearAll" type="button">Limpar tudo</button>
+        </div>
+        <div id="listContainer"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top: 20px;">
+      <h2>Calendário de lembretes</h2>
+      <div class="calendar" id="weekdayRow"></div>
+      <div class="calendar" id="calendarGrid"></div>
+      <div class="details" id="dayDetails">Selecione um dia para ver os itens.</div>
+    </section>
+
+    <footer>
+      Os itens ficam salvos no navegador para você usar rapidamente.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'painel-trabalhos-v1';
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const form = document.getElementById('itemForm');
+    const listContainer = document.getElementById('listContainer');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const weekdayRow = document.getElementById('weekdayRow');
+    const dayDetails = document.getElementById('dayDetails');
+    const dateInput = document.getElementById('dateInput');
+
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const newItem = {
+        id: Date.now(),
+        type: document.getElementById('typeSelect').value,
+        title: document.getElementById('titleInput').value.trim(),
+        description: document.getElementById('descriptionInput').value.trim(),
+        date: document.getElementById('dateInput').value
+      };
+
+      if (!newItem.title || !newItem.date) return;
+
+      items.unshift(newItem);
+      saveItems();
+      render();
+      form.reset();
+      dateInput.value = new Date().toISOString().split('T')[0];
+    });
+
+    document.getElementById('clearAll').addEventListener('click', () => {
+      if (confirm('Deseja apagar todos os itens?')) {
+        items = [];
+        saveItems();
+        render();
+      }
+    });
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      renderList();
+      renderCalendar();
+    }
+
+    function renderList() {
+      if (items.length === 0) {
+        listContainer.innerHTML = '<div class="empty">Nenhum item adicionado ainda.</div>';
+        return;
+      }
+
+      const sorted = [...items].sort((a, b) => new Date(a.date) - new Date(b.date));
+      listContainer.innerHTML = sorted.map(item => `
+        <div class="item">
+          <div class="item-top">
+            <strong>${item.title}</strong>
+            <span class="badge ${item.type.toLowerCase()}">${item.type}</span>
+          </div>
+          <div class="meta">${formatDate(item.date)}</div>
+          ${item.description ? `<div>${item.description}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderCalendar() {
+      const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      weekdayRow.innerHTML = weekdays.map(day => `<div class="weekday">${day}</div>`).join('');
+
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const firstWeekday = (firstDay.getDay() + 6) % 7;
+      const totalDays = lastDay.getDate();
+      const totalCells = Math.ceil((firstWeekday + totalDays) / 7) * 7;
+
+      calendarGrid.innerHTML = '';
+
+      const daysWithItems = new Set(items.filter(item => item.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)).map(item => item.date));
+
+      for (let i = 0; i < totalCells; i++) {
+        const dayNumber = i - firstWeekday + 1;
+        const isCurrentMonth = dayNumber > 0 && dayNumber <= totalDays;
+        const dateValue = isCurrentMonth ? `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}` : '';
+        const hasItems = daysWithItems.has(dateValue);
+        const isToday = isCurrentMonth && today.getDate() === dayNumber;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `day ${isCurrentMonth ? '' : 'empty'} ${isToday ? 'active' : ''}`;
+        cell.innerHTML = isCurrentMonth ? `<span>${dayNumber}</span>${hasItems ? '<span class="dot"></span>' : ''}` : '';
+
+        if (isCurrentMonth) {
+          cell.addEventListener('click', () => showDayDetails(dateValue));
+        }
+
+        calendarGrid.appendChild(cell);
+      }
+
+      showDayDetails(`${year}-${String(month + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    }
+
+    function showDayDetails(dateValue) {
+      const dayItems = items.filter(item => item.date === dateValue);
+      if (dayItems.length === 0) {
+        dayDetails.innerHTML = '<strong>Nenhum item para este dia.</strong>';
+        return;
+      }
+
+      dayDetails.innerHTML = dayItems.map(item => `
+        <div style="margin-bottom: 8px;">
+          <strong>${item.title}</strong><br>
+          <span class="meta">${item.type} • ${formatDate(item.date)}</span><br>
+          ${item.description ? `<span>${item.description}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(`${dateString}T00:00:00`);
+      return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    render();
+  </script>
+</body>
+</html>
